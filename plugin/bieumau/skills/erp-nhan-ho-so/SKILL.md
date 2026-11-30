@@ -13,6 +13,16 @@ ERP: https://erp.quatest3.com.vn → Khối Nghiệp vụ > Hồ sơ yêu cầu.
 
 **Nguyên tắc tự nhận phân công (người dùng chốt 30/11/2026):** mọi hồ sơ làm xong biểu mẫu (skill `tao-ho-so`) hoặc người dùng giao xử lý đều **tự động** nhận và phân công trên Odoo theo 2 bước dưới đây — không cần hỏi lại từng hồ sơ. Trước khi bấm, kiểm tra đúng hồ sơ (mã Q326D… ở cột "Hồ sơ tổng" + tên khách hàng). Hồ sơ đã ở trạng thái Chờ phân công / Đang thực hiện thì bỏ qua bước đã làm, không phân công lại. Không thấy hồ sơ hoặc thông tin không khớp → dừng và báo người dùng. Sau khi xong, báo lại số N2NV… và trạng thái mới.
 
+**Cách làm ưu tiên — script `tools/erp_tool.py` (Selenium + Edge, profile lưu phiên `%LOCALAPPDATA%\bieumau-erp-profile`; lần đầu / hết phiên thì người dùng tự đăng nhập trong cửa sổ Edge script mở ra):**
+```
+python tools/erp_tool.py kiem-tra Q326D143231            # trạng thái + nhóm + người được phân công
+python tools/erp_tool.py phan-cong Q326D143231 --dry-run  # xem trước
+python tools/erp_tool.py phan-cong Q326D143231            # Xác nhận đánh giá + Phân công (bỏ qua bước đã làm)
+python tools/erp_tool.py phan-cong Q326D143231 --nguoi "N Tiến Phát - N2;N Xuân Nam - N2;N Hoàng Việt - N2"
+```
+Thêm `--headless` để chạy ẩn khi phiên còn hạn. Lỗi thì script lưu ảnh màn hình `%TEMP%\erp_tool_loi.png`. Model là `sale.order` (action 1107, domain phòng N2); mã Q326D… ở trường `profile_id` (Hồ sơ tổng), trạng thái ở `state_department` (Trạng thái ROD), phân công ở `group_employee_ids` / `worker_ids`. Người được phân công khác mặc định (vd thêm **N Hoàng Việt - N2**) → truyền `--nguoi` theo lời người dùng. Script không đụng tới YCTN.
+
+Thao tác tay (khi script lỗi):
 1. Mở hồ sơ → **Xác nhận đánh giá** (trạng thái → Chờ phân công).
 2. **Phân công công việc** → Assign Groups: **N2 - Môi trường**; Phân công cho: người được người dùng chỉ định (mặc định của nhóm: **N Tiến Phát - N2** và **N Xuân Nam - N2**; máy mới hỏi lại người dùng) → Xác nhận (→ Đang thực hiện).
 

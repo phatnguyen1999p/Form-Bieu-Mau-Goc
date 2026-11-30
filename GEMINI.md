@@ -366,7 +366,7 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
   2. **Phân công công việc** → Assign Groups `N2 - Môi trường`; Phân công cho `N Tiến Phát - N2` và `N Xuân Nam - N2` → Xác nhận (→ Đang thực hiện).
 - Hồ sơ đã nhận / đã phân công thì không làm lại. Mã hồ sơ để trắng hoặc không tìm thấy trên ERP → bỏ qua và báo người dùng.
 - Tạo YCTN và bấm "Xác nhận & gửi cho PTN" KHÔNG nằm trong nguyên tắc tự động này — vẫn chỉ làm khi người dùng yêu cầu / duyệt.
-- Chi tiết thao tác: skill `erp-nhan-ho-so` (plugin `bieumau`).
+- Công cụ: `python tools/erp_tool.py phan-cong Q326D…` (Selenium + Edge, profile lưu phiên đăng nhập; `kiem-tra` để xem trạng thái; `--nguoi "A;B;C"` khi người dùng chỉ định thêm người, ví dụ `N Hoàng Việt - N2`). Chi tiết thao tác: skill `erp-nhan-ho-so` (plugin `bieumau`).
 
 ---
 
