@@ -360,6 +360,16 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 
 ---
 
+## 15. Tự nhận phân công hồ sơ trên ERP Odoo — ÁP DỤNG CHO TẤT CẢ HỒ SƠ (30/11/2026)
+- Mọi hồ sơ (lấy mẫu, đo, BSC, khí nén, phòng sạch, MTLĐ, kho lạnh...) sau khi sinh biểu mẫu xong và kiểm tra đạt → **tự động** nhận và phân công trên ERP https://erp.quatest3.com.vn (Khối Nghiệp vụ > Hồ sơ yêu cầu), không chờ người dùng nhắc:
+  1. Mở đúng hồ sơ (mã `Q326D…` ở cột "Hồ sơ tổng", đối chiếu tên khách hàng) → **Xác nhận đánh giá** (→ Chờ phân công).
+  2. **Phân công công việc** → Assign Groups `N2 - Môi trường`; Phân công cho `N Tiến Phát - N2` và `N Xuân Nam - N2` → Xác nhận (→ Đang thực hiện).
+- Hồ sơ đã nhận / đã phân công thì không làm lại. Mã hồ sơ để trắng hoặc không tìm thấy trên ERP → bỏ qua và báo người dùng.
+- Tạo YCTN và bấm "Xác nhận & gửi cho PTN" KHÔNG nằm trong nguyên tắc tự động này — vẫn chỉ làm khi người dùng yêu cầu / duyệt.
+- Chi tiết thao tác: skill `erp-nhan-ho-so` (plugin `bieumau`).
+
+---
+
 ## NHẬT KÝ THAY ĐỔI CODE (để đồng bộ giữa Claude Cowork ↔ Antigravity)
 - 20/11/2026: thêm `core/mtld_builder.py` + `generate_mtld.py` + `templates/MTLD_KeHoach_mau.xlsx` (hồ sơ MTLĐ theo kế hoạch từng phòng, quy tắc 14).
 - 22/11/2026 (Claude Code): `LOCATION_DOTS = "." * 90` trong `core/normalizer.py` dùng chung cho dòng Địa điểm thực hiện (`normalize_location`, `docx_processor.update_customer_info`, `mtld_builder`); `mtld_builder.is_blank_sample` bỏ mẫu blank khỏi bảng theo dõi khối lượng.

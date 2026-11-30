@@ -51,4 +51,6 @@ Không profile nào khớp → dùng Python API `core.form_cloner.process_order(
 
 - Mở PDF, xem từng trang: BM3030.02 đúng 2 trang, bảng chỉ tiêu đủ dòng, không trang trắng thừa, mã hồ sơ / ngày / tên KH / địa chỉ đúng chuẩn hóa, dòng địa điểm có chấm.
 - Báo người dùng: thư mục output, đường dẫn trên Z, các điểm còn để trống cần điền tay.
-- Sau đó nếu người dùng muốn nhận hồ sơ trên ERP → skill `erp-nhan-ho-so`.
+## 6. Tự nhận và phân công trên ERP (mọi hồ sơ)
+
+Sinh xong và kiểm tra đạt → **tự động** chạy skill `erp-nhan-ho-so` mục 1 cho hồ sơ vừa làm (Xác nhận đánh giá + Phân công N2 - Môi trường), không cần đợi người dùng nhắc. Áp dụng cho tất cả hồ sơ (lấy mẫu, đo, BSC, MTLĐ…). Chưa có mã hồ sơ (`--blank_doc`) hoặc không tìm thấy hồ sơ trên ERP → bỏ qua bước này và báo người dùng. Tạo YCTN (mục 2 của skill) vẫn chỉ làm khi người dùng yêu cầu.
