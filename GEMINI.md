@@ -357,6 +357,18 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - **Thiết bị sử dụng & Quy trình** tự lọc theo chỉ tiêu có trong kế hoạch (vi khí hậu/ánh sáng N2.TC.01, ồn N2.TC.02, bụi N2.TC.06, CO2 + hơi khí độc N2.TC.07, vi sinh N2.TC.09, Ecgonomy N2.TC.11, N2.TC.12).
 - `--multi_day` khi đo nhiều ngày: `Bắt đầu từ ngày …./…./2026 kết thúc ngày …./…./2026`.
 - Chỉ tiêu `Đánh giá yếu tố tiếp xúc nghề nghiệp` -> bảng riêng (Người LĐ, Yếu tố tiếp xúc, Thời gian tiếp xúc, PTBVCN). Cột `Ghi chú` của kế hoạch (vd `Mẫu gửi`) được ghi sẵn vào cột Ghi chú bảng lấy mẫu. Hồ sơ chưa chia phòng: Phòng = `Khu vực: ……`, Điểm đo = `……` -> ô khu vực để trống viết tay, biên bản ghi dải chấm.
+- **[NEW 04/12/2026] Chỉ tiêu `Gánh nặng trí óc`** (cũng nhận `gánh nặng`, `thần kinh tâm lý`, kể cả `Ecgonomy – Gánh nặng trí óc`): ghi chép có bảng riêng `Gánh nặng trí óc` (TT, Khu vực, Người LĐ / công việc, Thời gian làm việc (giờ/ca), Phiếu khảo sát ☐, Ghi chú), bảng theo dõi khối lượng có cột `GNTO`; biên bản ghi `Đánh giá gánh nặng lao động (gánh nặng trí óc) môi trường lao động` (cột Đo). Quy trình dùng chung `N2.TC.11, N2.TC.12` với Ecgonomy; không thêm thiết bị.
+- **[NEW 04/12/2026] Biên bản MTLĐ từ 10 dòng chỉ tiêu trở lên** (`BM02_COMPACT_ROWS = 10` trong `core/mtld_builder.py`): dòng chấm cột vị trí rút còn `…` × 14 (2 dòng), bảng ghi chú cuối chỉ giữ 1 dòng chấm trống, spacing 0pt cho mục 7–9 và câu dẫn Mục 9 -> 10 dòng vừa đúng 2 trang (dòng 1 ở cuối Trang 1). Từ 12–13 dòng trở lên vẫn có thể sang Trang 3 (như hồ sơ Kaken 13 dòng).
+
+---
+
+## 15. Tự nhận phân công hồ sơ trên ERP Odoo — ÁP DỤNG CHO TẤT CẢ HỒ SƠ (30/11/2026)
+- Mọi hồ sơ (lấy mẫu, đo, BSC, khí nén, phòng sạch, MTLĐ, kho lạnh...) sau khi sinh biểu mẫu xong và kiểm tra đạt → **tự động** nhận và phân công trên ERP https://erp.quatest3.com.vn (Khối Nghiệp vụ > Hồ sơ yêu cầu), không chờ người dùng nhắc:
+  1. Mở đúng hồ sơ (mã `Q326D…` ở cột "Hồ sơ tổng", đối chiếu tên khách hàng) → **Xác nhận đánh giá** (→ Chờ phân công).
+  2. **Phân công công việc** → Assign Groups `N2 - Môi trường`; Phân công cho `N Tiến Phát - N2` và `N Xuân Nam - N2` → Xác nhận (→ Đang thực hiện).
+- Hồ sơ đã nhận / đã phân công thì không làm lại. Mã hồ sơ để trắng hoặc không tìm thấy trên ERP → bỏ qua và báo người dùng.
+- Tạo YCTN và bấm "Xác nhận & gửi cho PTN" KHÔNG nằm trong nguyên tắc tự động này — vẫn chỉ làm khi người dùng yêu cầu / duyệt.
+- Công cụ: `python tools/erp_tool.py phan-cong Q326D…` (Selenium + Edge, profile lưu phiên đăng nhập; `kiem-tra` để xem trạng thái; `--nguoi "A;B;C"` khi người dùng chỉ định thêm người, ví dụ `N Hoàng Việt - N2`). Chi tiết thao tác: skill `erp-nhan-ho-so` (plugin `bieumau`).
 
 ---
 
@@ -364,6 +376,9 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - 20/11/2026: thêm `core/mtld_builder.py` + `generate_mtld.py` + `templates/MTLD_KeHoach_mau.xlsx` (hồ sơ MTLĐ theo kế hoạch từng phòng, quy tắc 14).
 - 22/11/2026 (Claude Code): `LOCATION_DOTS = "." * 90` trong `core/normalizer.py` dùng chung cho dòng Địa điểm thực hiện (`normalize_location`, `docx_processor.update_customer_info`, `mtld_builder`); `mtld_builder.is_blank_sample` bỏ mẫu blank khỏi bảng theo dõi khối lượng.
 - 24/11/2026 (Claude Code): thiết bị MTLĐ mới trong `core/mtld_builder.py` (DEVICES, EQUIP_RULES, thêm chỉ tiêu `Điện từ trường` -> N2.TC.05) và `core/config.py` (SOP N2.TC.01/05/06, profile `vi_khi_hau_mtld`, nhánh `co2_mtld/vi_khi_hau_mtld` của `resolve_equipment_and_procedure`): skSATO SK-170GT, EMF450, Temptop PMD 371.
+- 01/12/2026 (Claude Code): `tools/erp_danh_muc.py` kéo danh mục nền mẫu / chỉ tiêu / phương pháp / gói chỉ tiêu (MT + VS mặc định, `--phong`) từ ERP về `danh_muc_erp/` (JSON + Excel tra offline, cột Chọn). Chỉ đọc, không sửa ERP; thư mục không đưa lên git.
+- 04/12/2026 (Claude Code): `core/mtld_builder.py` thêm loại chỉ tiêu `mental` (Gánh nặng trí óc: bảng ghi chép riêng, cột GNTO, dòng biên bản) và chế độ nén biên bản khi ≥ 10 dòng chỉ tiêu; `templates/MTLD_KeHoach_mau.xlsx` thêm `Gánh nặng trí óc` vào danh mục. Hồ sơ đầu tiên: Q326D153859 - SB Telecom.
+- 04/12/2026 (Claude Code): `core/mtld_builder.py` (`build_bm01`) xóa `numPr` ở ô trống cạnh dòng `Thiết bị sử dụng` của mẫu ghi chép (trước đây in dấu `-` lạc ở lề phải trang 1). Đã sinh lại ghi chép Q326D143888 - Turner & Townsend và Q326D150277 - Ubisoft.
 
 ### 09/11/2026 — Claude Code: BSC chừa chỗ viết tay rộng hơn, bỏ N2.25ĐG khỏi form ghi chép BSC
 1. **`core/bm02_builder.py`** (nhánh BSC của Table 2, đánh dấu `[NEW 09/11/2026]`):

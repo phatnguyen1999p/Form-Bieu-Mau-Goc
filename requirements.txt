@@ -6,3 +6,4 @@ pandas
 xlsxwriter
 Pillow
 customtkinter
+selenium

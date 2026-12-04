@@ -203,6 +203,8 @@ Các skill trong plugin:
 | `tao-ho-so` | Có scan phiếu yêu cầu trong `Input/`, cần tạo bộ BM3030.01 + BM3030.02 |
 | `erp-nhan-ho-so` | Nhận hồ sơ, phân công, tạo YCTN trên ERP |
 
+**ERP (Odoo) bằng script:** `python tools/erp_tool.py kiem-tra Q326D…` / `phan-cong Q326D…` (Selenium + Microsoft Edge, cần `pip install selenium`; lần đầu tự đăng nhập trong cửa sổ Edge, phiên lưu ở `%LOCALAPPDATA%ieumau-erp-profile`).
+
 Cập nhật plugin khi repo có bản mới: `/plugin marketplace update bieumau-marketplace`.
 
 ---
