@@ -84,7 +84,7 @@ def canon_indicator(name):
 
 
 def kind_of(ct):
-    """direct | octave | ecg | assess | micro | sample"""
+    """direct | octave | ecg | mental | assess | micro | sample"""
     low = ct.lower()
     if ct in DIRECT:
         return "direct"
@@ -92,6 +92,9 @@ def kind_of(ct):
         return "octave"
     if re.search(r"tiếp xúc nghề nghiệp|yếu tố tiếp xúc", low):
         return "assess"
+    # [NEW 04/12/2026] Gánh nặng lao động trí óc (trước nhánh ecg vì có thể ghi "Ecgonomy - Gánh nặng trí óc")
+    if re.search(r"trí\s*óc|gánh\s*nặng|thần\s*kinh\s*tâm\s*lý", low):
+        return "mental"
     if re.search(r"ecgonom|ergonom|owas|vị trí lao động|tư thế", low):
         return "ecg"
     if re.search(r"nấm|vi sinh|vi khuẩn|vsv", low):
@@ -99,7 +102,7 @@ def kind_of(ct):
     return "sample"
 
 
-GROUP_OF_KIND = {"ecg": "Ecgonomy", "assess": "Ecgonomy", "micro": "Vi sinh", "sample": "Hơi khí độc", "octave": "Vật lý"}
+GROUP_OF_KIND = {"ecg": "Ecgonomy", "mental": "Ecgonomy", "assess": "Ecgonomy", "micro": "Vi sinh", "sample": "Hơi khí độc", "octave": "Vật lý"}
 GROUP_OF_DIRECT = {"Nhiệt độ": "Vi khí hậu", "Độ ẩm": "Vi khí hậu", "Tốc độ gió": "Vi khí hậu", "Bức xạ nhiệt": "Vi khí hậu",
                    "Ánh sáng": "Vật lý", "Ồn chung": "Vật lý", "Điện từ trường": "Vật lý", "Bụi hô hấp": "Bụi", "Bụi toàn phần": "Bụi",
                    "CO₂": "Hơi khí độc"}
@@ -117,6 +120,7 @@ DEVICES = OrderedDict([
     ("Bụi", (("Bụi hô hấp", "Bụi toàn phần"), ["Temptop PMD 371"])),
     ("CO₂", (("CO₂",), ["testo 440"])),
 ])
+BM02_COMPACT_ROWS = 10   # [NEW 04/12/2026] số dòng chỉ tiêu BM02 bắt đầu nén cho vừa 2 trang
 PUMPS_LEGEND = "Buck = Buck Genie; SKC = SKC PCXR8; Kitagawa = Kitagawa ASP 1200"
 PUMP_CELL = "☐ Buck\n☐ SKC\n☐ Kitagawa"
 MICRO_CELL = "☐ Bio Culture"
@@ -144,7 +148,7 @@ PROC_RULES = [
     (("Bụi hô hấp", "Bụi toàn phần"), "N2.TC.06"),
     (("CO₂", "@sample"), "N2.TC.07"),
     (("@micro",), "N2.TC.09"),
-    (("@ecg",), "N2.TC.11, N2.TC.12"),
+    (("@ecg", "@mental"), "N2.TC.11, N2.TC.12"),
 ]
 
 BBLM_LABEL = {
@@ -247,7 +251,7 @@ def build_room_data(rooms, fixes=None):
     fixes = fixes or {}
     out = OrderedDict()
     for p, items in rooms.items():
-        direct, sampled, ecg, octave, assess = OrderedDict(), [], [], [], []
+        direct, sampled, ecg, octave, assess, mental = OrderedDict(), [], [], [], [], []
         for it in items:
             ct = it["ct"]
             locs = fixes.get((p, ct)) or parse_locs(it["diem"], it["sl"], p)
@@ -262,11 +266,13 @@ def build_room_data(rooms, fixes=None):
                     ecg += [l] * n
                 elif k == "assess":
                     assess += [l] * n
+                elif k == "mental":
+                    mental += [l] * n
                 elif k == "octave":
                     octave += [l] * n
                 else:
                     sampled += [(l, ct, k, it.get("gc", ""))] * n
-        out[p] = dict(items=items, direct=direct, sampled=sampled, ecg=ecg, octave=octave, assess=assess)
+        out[p] = dict(items=items, direct=direct, sampled=sampled, ecg=ecg, octave=octave, assess=assess, mental=mental)
     return out
 
 
@@ -275,7 +281,7 @@ def _present_keys(data):
     for rd in data.values():
         for it in rd["items"]:
             keys.add(it["ct"])
-            if it["kind"] in ("sample", "micro", "ecg", "assess"):
+            if it["kind"] in ("sample", "micro", "ecg", "mental", "assess"):
                 keys.add("@" + it["kind"])
     return keys
 
@@ -487,12 +493,14 @@ def build_bm01(data, info):
     sum_cols = OrderedDict([("Nhiệt độ", ("Nhiệt độ",)), ("Độ ẩm", ("Độ ẩm",)), ("Gió", ("Tốc độ gió",)),
                             ("BX nhiệt", ("Bức xạ nhiệt",)), ("Điện từ", ("Điện từ trường",)), ("Ánh sáng", ("Ánh sáng",)), ("Ồn", ("Ồn chung", "Ồn dải tần")),
                             ("Bụi", ("Bụi hô hấp", "Bụi toàn phần")), ("CO₂", ("CO₂",)),
-                            ("HKĐ", ("@sample",)), ("Vi sinh", ("@micro",)), ("Ecg", ("@ecg",)), ("TXNN", ("@assess",))])
+                            ("HKĐ", ("@sample",)), ("Vi sinh", ("@micro",)), ("Ecg", ("@ecg",)), ("GNTO", ("@mental",)),
+                            ("TXNN", ("@assess",))])
     keys = _present_keys(data)
     sum_cols = OrderedDict((k, v) for k, v in sum_cols.items() if keys & set(v))
     heading(d, f"BẢNG THEO DÕI KHỐI LƯỢNG THEO PHÒNG{(' (' + info['plan_title'] + ')') if info.get('plan_title') else ''}", 12, before=2)
     note(d, "Số trong ô = số điểm theo kế hoạch (không tính mẫu blank). Đo xong phòng nào đánh dấu ✓ cột cuối. "
             "HKĐ = hơi khí độc lấy mẫu; Ecg = Ecgonomy (OWAS & vị trí lao động)"
+            + ("; GNTO = gánh nặng trí óc" if "@mental" in keys else "")
             + ("; TXNN = đánh giá yếu tố tiếp xúc nghề nghiệp." if "@assess" in keys else "."), 10, keep=True)
     n = len(sum_cols)
     wc = min(1.3, (USABLE - 2.2 - 1.2 - 1.2) / max(n, 1))
@@ -590,6 +598,18 @@ def build_bm01(data, info):
             note(d, "(1)(2)(3): Ngồi = rộng / sâu tại sàn / sâu tại gối chỗ để chân; Đứng = sâu / cao chỗ bàn chân / "
                     "khoảng trống sau lưng. Chụp hình tư thế: ☐", 9)
 
+        if rd["mental"]:
+            # [NEW 04/12/2026] Gánh nặng lao động trí óc (hồ sơ Q326D153859 - SB Telecom)
+            heading(d, "Gánh nặng trí óc", 12, before=4, after=2)
+            w = [0.9, 3.2, 0, 2.6, 2.4, 3.0]
+            w[2] = USABLE - sum(w)
+            tbl = new_table(d, w)
+            add_row(tbl, ["TT", "Khu vực", "Người LĐ / công việc", "Thời gian\nlàm việc\n(giờ/ca)",
+                          "Phiếu\nkhảo sát", "Ghi chú"], 9, True, header=True)
+            for i, loc in enumerate(rd["mental"], 1):
+                r_ = add_row(tbl, [str(i), loc_cell(loc), "", "", "", ""], 11, height=0.95, aligns=[CE, LA, LA, CE, CE, LA])
+                set_cell(r_.cells[4], "☐", 11, align=CE)
+
         if rd["assess"]:
             heading(d, "Đánh giá yếu tố tiếp xúc nghề nghiệp", 12, before=4, after=2)
             w = [0.9, 2.6, 3.4, 0, 1.9, 2.6]
@@ -648,6 +668,9 @@ def build_bm02(data, info):
     for r_ in list(t2.rows)[2:]:
         t2._tbl.remove(r_._tr)
     all_codes = all(is_room_code(p) for p in data)
+    # [NEW 04/12/2026] Bảng >= 10 chỉ tiêu: nén để biên bản giữ đúng 2 trang (dòng chấm vị trí 2 dòng,
+    # bớt dòng chấm trống bảng ghi chú, spacing 0pt cho mục 7-9 và câu dẫn Mục 9). Đã kiểm tra bằng Word với 10 dòng.
+    compact = len(rows) >= BM02_COMPACT_ROWS
     for i, (ct, a) in enumerate(rows, 1):
         t2._tbl.append(copy.deepcopy(tmpl_row))
         row = t2.rows[-1]
@@ -659,6 +682,8 @@ def build_bm02(data, info):
             label = BBLM_LABEL[ct]
         elif a["kind"] == "ecg":
             label = "Đánh giá Ecgonomy (tư thế lao động OWAS & vị trí lao động)"
+        elif a["kind"] == "mental":
+            label = "Đánh giá gánh nặng lao động (gánh nặng trí óc) môi trường lao động"
         elif a["kind"] == "assess":
             label = "Đánh giá yếu tố tiếp xúc nghề nghiệp"
         elif a["kind"] == "micro":
@@ -666,7 +691,7 @@ def build_bm02(data, info):
         else:
             label = "Lấy mẫu " + (ct[0].lower() + ct[1:] if ct.lower().startswith("hơi") else "hơi " + ct) + " trong không khí môi trường lao động"
         if all(is_blank_loc(p) for p in a["rooms"]):
-            where = "…" * 22
+            where = "…" * (14 if compact else 22)
         elif len(data) > 1 and len(a["rooms"]) == len(data):
             where = "Các phòng" if all_codes else "Các khu vực"
         elif all_codes:
@@ -708,6 +733,14 @@ def build_bm02(data, info):
     notes = [info["condition_note"], f"Ký hiệu phiếu ghi chép: {info['doc']}/1;"]
     for i, row in enumerate(t3.rows):
         set_cell(ucells(row)[0], notes[i] if i < len(notes) else "", align=LA)
+    if compact:
+        for row in list(t3.rows)[len(notes) + 1:]:
+            t3._tbl.remove(row._tr)
+        for row in t1.rows[7:]:
+            for c in ucells(row):
+                for p_ in c.paragraphs:
+                    p_.paragraph_format.space_before = Pt(0); p_.paragraph_format.space_after = Pt(0)
+        P.paragraph_format.space_before = Pt(0); P.paragraph_format.space_after = Pt(0)
     return d
 
 
