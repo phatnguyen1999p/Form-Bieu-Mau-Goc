@@ -378,6 +378,7 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - 24/11/2026 (Claude Code): thiết bị MTLĐ mới trong `core/mtld_builder.py` (DEVICES, EQUIP_RULES, thêm chỉ tiêu `Điện từ trường` -> N2.TC.05) và `core/config.py` (SOP N2.TC.01/05/06, profile `vi_khi_hau_mtld`, nhánh `co2_mtld/vi_khi_hau_mtld` của `resolve_equipment_and_procedure`): skSATO SK-170GT, EMF450, Temptop PMD 371.
 - 01/12/2026 (Claude Code): `tools/erp_danh_muc.py` kéo danh mục nền mẫu / chỉ tiêu / phương pháp / gói chỉ tiêu (MT + VS mặc định, `--phong`) từ ERP về `danh_muc_erp/` (JSON + Excel tra offline, cột Chọn). Chỉ đọc, không sửa ERP; thư mục không đưa lên git.
 - 04/12/2026 (Claude Code): `core/mtld_builder.py` thêm loại chỉ tiêu `mental` (Gánh nặng trí óc: bảng ghi chép riêng, cột GNTO, dòng biên bản) và chế độ nén biên bản khi ≥ 10 dòng chỉ tiêu; `templates/MTLD_KeHoach_mau.xlsx` thêm `Gánh nặng trí óc` vào danh mục. Hồ sơ đầu tiên: Q326D153859 - SB Telecom.
+- 04/12/2026 (Claude Code): `core/mtld_builder.py` (`build_bm01`) xóa `numPr` ở ô trống cạnh dòng `Thiết bị sử dụng` của mẫu ghi chép (trước đây in dấu `-` lạc ở lề phải trang 1). Đã sinh lại ghi chép Q326D143888 - Turner & Townsend và Q326D150277 - Ubisoft.
 
 ### 09/11/2026 — Claude Code: BSC chừa chỗ viết tay rộng hơn, bỏ N2.25ĐG khỏi form ghi chép BSC
 1. **`core/bm02_builder.py`** (nhánh BSC của Table 2, đánh dấu `[NEW 09/11/2026]`):

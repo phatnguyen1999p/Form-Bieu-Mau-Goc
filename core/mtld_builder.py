@@ -484,7 +484,11 @@ def build_bm01(data, info):
     for ri, v in {1: info["customer"], 2: info["request"], 3: info["place"], 4: info["time"], 7: info["procedure"], 8: " "}.items():
         set_cell(ucells(t1.rows[ri])[-1], v, align=LA)
     set_cell(ucells(t1.rows[5])[-1], "", align=LA)
-    set_cell(ucells(t1.rows[6])[0], info["equipment"], align=LA)
+    eq_cells = ucells(t1.rows[6])
+    set_cell(eq_cells[0], info["equipment"], align=LA)
+    # [FIX 04/12/2026] ô trống cạnh dòng thiết bị của mẫu mang numPr gạch đầu dòng -> in "-" lạc ở lề phải
+    for c in eq_cells[1:]:
+        set_cell(c, "", align=LA)
     remove_after(t1._tbl)
     body = d.element.body
     spacer(d)
