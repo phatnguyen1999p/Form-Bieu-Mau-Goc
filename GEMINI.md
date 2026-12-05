@@ -68,9 +68,10 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
     - Độ ồn -> `Thiết bị đo mức âm thanh Rion NL-53, Japan;`
     - Điện từ trường (N2.TC.05) -> `Máy đo điện từ trường EMF450;` (thay Holaday HI-3604)
     - Bụi MTLĐ đo trực tiếp -> `Máy đo nồng độ bụi Temptop PMD 371, USA;` (thay Metone Aerocet 831)
+    - **[NEW 05/12/2026]** Bụi PM10 / PM2.5 đo trực tiếp (cột `PM10 µg/m³`, `PM2.5 µg/m³`) -> cũng dùng `Máy đo nồng độ bụi Temptop PMD 371, USA;` (quy trình N2.TC.06).
     - Bơm lấy mẫu hơi khí -> `Bơm lấy mẫu khí Kitagawa ASP 1200, Japan;` (không dùng Buck Allin-1)
     - CO2 -> `Thiết bị đo nồng độ CO2 trong không khí testo 440, Germany;`
-    - Không dùng Drager X-am 8000 cho hồ sơ MTLĐ; chỉ còn giữ cho chỉ tiêu TVOC của profile `co2_mtld` (`Thiết bị đo nồng độ TVOC Drager Xam 8000, Germany.`).
+    - Không dùng Drager X-am 8000 cho hồ sơ MTLĐ; chỉ còn giữ cho chỉ tiêu TVOC của profile `co2_mtld` (`Thiết bị đo nồng độ TVOC Drager Xam 8000, Germany.`) **và chỉ tiêu CO đo trực tiếp** ([NEW 05/12/2026] -> `Thiết bị đo nồng độ khí CO Drager X-am 8000, Germany;`, quy trình N2.TC.07; `core/mtld_builder.py` nhận `CO`, `Khí CO`, `Cacbon monoxit`).
   - KHÔNG đưa thiết bị của chỉ tiêu không được yêu cầu.
 - Xuống dòng riêng biệt cho mỗi thiết bị.
 - Mỗi đầu dòng bắt đầu bằng đúng 1 dấu gạch ngang (`- Tên thiết bị...`).
@@ -377,7 +378,9 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - Tạo xong và kiểm tra đạt → **tự động thêm / cập nhật** chỉ tiêu đó vào file trên (kể cả điều người dùng sửa giữa chừng), ghi hồ sơ vào `da_dung`, ghi log phiếu vào `erp_log/yctn_ai_log.csv`.
 - Mỗi chỉ tiêu (nhóm mẫu) một phiếu YCTN riêng (vd Formaldehyde 1 phiếu, BTX 1 phiếu). Nhiều mẫu cùng chỉ tiêu: dùng ô **Số mẫu** (Odoo tự tách), tên mẫu chung không đánh số vị trí (vd `Hơi Formaldehyde` × 13).
 - Ngày hẹn trả lấy theo hồ sơ gốc. Vẫn KHÔNG bấm "Xác nhận & gửi cho PTN" / Hủy khi người dùng chưa duyệt. Chi tiết: skill `erp-nhan-ho-so`.
-- **[NEW 05/12/2026] Kí hiệu mẫu vào ghi chép:** ngay khi tạo xong phiếu YCTN — KHÔNG chờ "Xác nhận & gửi cho PTN" (Odoo đánh mã `Q326DMT150277.N2.<số phiếu>.01` … theo thứ tự mẫu trong phiếu, nên phiếu nháp được điền mã dự kiến; chạy lại sau khi xác nhận để đối chiếu) — tự động điền mã vào cột `Kí hiệu mẫu` của bảng lấy mẫu BM3030.01, lần lượt dòng 1 -> mẫu .01 ... theo đúng chỉ tiêu: `python tools/ghi_ky_hieu_mau.py Q326D…` (`--xem` xem trước, `--port 9333` dùng Edge đang mở). Ghi dạng ngắn `3.01` (số phiếu . số mẫu) cho vừa cột ~1,5 cm; `--day-du` ghi mã đầy đủ. Chỉ điền ô trống, xuất lại PDF, lưu bản cũ ở `scratch/ky_hieu_backup/`. Tự thay ghi chép (.docx + .pdf) trong `Z:\...\[Thư mục hồ sơ]\Thuc hien` không cần hỏi (người dùng chốt 05/12/2026), trừ khi file trên Z đã bị sửa tay (khác bản local trước khi điền) thì không ghi đè và báo.
+- **[NEW 05/12/2026] Số mẫu theo báo giá:** số mẫu mỗi chỉ tiêu lấy theo nội dung công việc trong báo giá (số vị trí × chỉ tiêu), không lấy số ghi tắt trên Phiếu yêu cầu (hồ sơ Q326D143888 - Turner & Townsend: PYC ghi 1, báo giá QONV26017628 là 28 vị trí).
+- **[NEW 05/12/2026] Luôn thêm 1 mẫu blank** cho mỗi chỉ tiêu lấy mẫu gửi PTN: trong cùng phiếu, sau nhóm mẫu chính, thêm nhóm `<Tên mẫu> – Mẫu blank` Số mẫu 1 (vd `Hơi Formaldehyde – Mẫu blank`). Kế hoạch MTLĐ thêm dòng chỉ tiêu SL 1, Ghi chú `Mẫu blank` để ghi chép có dòng blank; `tools/ghi_ky_hieu_mau.py` ghép nhóm blank với dòng có chữ `blank`.
+- **[NEW 05/12/2026] Kí hiệu mẫu vào ghi chép:** ngay khi tạo xong phiếu YCTN — KHÔNG chờ "Xác nhận & gửi cho PTN" (Odoo đánh mã `Q326DMT150277.N2.<số phiếu>.01` … theo thứ tự mẫu trong phiếu, nên phiếu nháp được điền mã dự kiến; chạy lại sau khi xác nhận để đối chiếu) — tự động điền mã vào cột `Kí hiệu mẫu` của bảng lấy mẫu BM3030.01, lần lượt dòng 1 -> mẫu .01 ... theo đúng chỉ tiêu: `python tools/ghi_ky_hieu_mau.py Q326D…` (`--xem` xem trước, `--port 9333` dùng Edge đang mở). Ghi dạng ngắn `.01` (chỉ số mẫu, bỏ số phiếu — người dùng chốt 05/12/2026; ô dạng cũ `3.01` tự đổi) cho vừa cột ~1,5 cm; `--day-du` ghi mã đầy đủ. Chỉ điền ô trống, xuất lại PDF, lưu bản cũ ở `scratch/ky_hieu_backup/`. Tự thay ghi chép (.docx + .pdf) trong `Z:\...\[Thư mục hồ sơ]\Thuc hien` không cần hỏi (người dùng chốt 05/12/2026), trừ khi file trên Z đã bị sửa tay (khác bản local trước khi điền) thì không ghi đè và báo.
 
 ---
 
@@ -389,6 +392,7 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - 04/12/2026 (Claude Code): `core/mtld_builder.py` thêm loại chỉ tiêu `mental` (Gánh nặng trí óc: bảng ghi chép riêng, cột GNTO, dòng biên bản) và chế độ nén biên bản khi ≥ 10 dòng chỉ tiêu; `templates/MTLD_KeHoach_mau.xlsx` thêm `Gánh nặng trí óc` vào danh mục. Hồ sơ đầu tiên: Q326D153859 - SB Telecom.
 - 04/12/2026 (Claude Code): `core/mtld_builder.py` (`build_bm01`) xóa `numPr` ở ô trống cạnh dòng `Thiết bị sử dụng` của mẫu ghi chép (trước đây in dấu `-` lạc ở lề phải trang 1). Đã sinh lại ghi chép Q326D143888 - Turner & Townsend và Q326D150277 - Ubisoft.
 - 05/12/2026 (Claude Code): Quy tắc 16 — tự học chỉ tiêu YCTN, file `plugin/bieumau/skills/erp-nhan-ho-so/yctn_chi_tieu_da_hoc.json` (Formaldehyde, BTX, vi sinh không khí đặt đĩa); skill `erp-nhan-ho-so` dùng ô Số mẫu thay cho thêm từng mẫu. YCTN N2NV26005899.1 cho Q326D150277 - Ubisoft. Thêm `tools/ghi_ky_hieu_mau.py` (điền mã mẫu Odoo vào cột Kí hiệu mẫu của ghi chép).
+- 05/12/2026 (Claude Code): `core/mtld_builder.py` thêm chỉ tiêu đo trực tiếp `Bụi PM10`, `Bụi PM2.5` (Temptop PMD 371, N2.TC.06) và `CO` (Drager X-am 8000, N2.TC.07): cột bảng đo trực tiếp, máy đo sử dụng, thiết bị, quy trình, dòng biên bản, cột bảng theo dõi khối lượng. `tools/ghi_ky_hieu_mau.py` ghép mẫu blank với dòng blank. Hồ sơ Q326D143888 - Turner & Townsend làm lại theo báo giá (28 vị trí × 9 chỉ tiêu + blank), YCTN N2NV26005677.1 hủy, thay bằng .2 (Formaldehyde 28 + 1 blank) và .3 (BTX 28 + 1 blank).
 
 ### 09/11/2026 — Claude Code: BSC chừa chỗ viết tay rộng hơn, bỏ N2.25ĐG khỏi form ghi chép BSC
 1. **`core/bm02_builder.py`** (nhánh BSC của Table 2, đánh dấu `[NEW 09/11/2026]`):
