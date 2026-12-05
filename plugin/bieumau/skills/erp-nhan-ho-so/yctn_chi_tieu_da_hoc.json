@@ -1,0 +1,86 @@
+{
+  "_mo_ta": "Chỉ tiêu YCTN đã học (Quy tắc 16 GEMINI.md). Mỗi lần người dùng yêu cầu tạo YCTN cho một chỉ tiêu, tra file này trước; chỉ hỏi người dùng phần chưa có. Tạo xong thì thêm / cập nhật mục tương ứng (kể cả điều người dùng sửa giữa chừng) và ghi hồ sơ vào 'da_dung'.",
+  "quy_uoc_chung": {
+    "so_mau": "Dùng ô 'Số mẫu' = số lượng mẫu của chỉ tiêu (Odoo tự tách ra từng mẫu). KHÔNG thêm từng mẫu một (người dùng chốt 05/12/2026).",
+    "ten_mau": "Tên mẫu theo khách hàng = Tên trên PKQ = tên chung của nhóm mẫu, KHÔNG đánh số vị trí (vd 'Hơi Formaldehyde', không ghi '– Vị trí 1, 2, 3').",
+    "ngay_hen_tra": "Phiếu YCTN mới tự lấy 'Ngày hẹn trả KQ' của hồ sơ gốc (sale.order expected_result_date); hồ sơ gốc chưa có thì hỏi người dùng.",
+    "tach_phieu": "Mỗi chỉ tiêu (nhóm mẫu) một phiếu YCTN riêng — vd Formaldehyde 1 phiếu, BTX 1 phiếu (người dùng chốt 05/12/2026). Khác nền mẫu thì đương nhiên tách phiếu.",
+    "chon_chi_tieu": "Trong hộp 'Thêm: Chỉ tiêu' tick theo cột 'Tham chiếu nội bộ' (default_code dạng MT00000001708), không tìm theo tên.",
+    "ki_hieu_mau_ghi_chep": "Tạo YCTN xong -> chạy ngay tools/ghi_ky_hieu_mau.py <Q326D…> (không chờ xác nhận phiếu: điền mã dự kiến <phiếu>.<01..n> theo thứ tự mẫu, dạng ngắn '2.01'); công cụ tự thay ghi chép trên Z (trừ khi Z đã sửa tay). Chạy lại sau khi phiếu xác nhận để đối chiếu mã thật (người dùng chốt 05/12/2026)."
+  },
+  "chi_tieu": [
+    {
+      "khoa": "formaldehyde",
+      "tu_khoa": [
+        "formaldehyde",
+        "formaldehyt",
+        "fomaldehyde",
+        "HCHO"
+      ],
+      "nen_mau": "MT | Không khí MTLĐ",
+      "tham_chieu": [
+        "MT00000001708"
+      ],
+      "hien_thi": "[MT0.01708] Hàm lượng Formaldehyde - NIOSH 3500",
+      "chi_tieu_erp_tu_them": [],
+      "ten_mau": "Hơi Formaldehyde",
+      "so_chi_tieu_moi_mau": 1,
+      "don_gia_erp": 200000,
+      "ghi_chu": "Lấy mẫu không khí văn phòng / MTLĐ. 1 mẫu 1 chỉ tiêu.",
+      "da_dung": [
+        "Q326D143888 (N2NV26005677.1, 04/12/2026)",
+        "Q326D150277 (N2NV26005899.2, 05/12/2026)"
+      ]
+    },
+    {
+      "khoa": "btx",
+      "tu_khoa": [
+        "benzen",
+        "toluen",
+        "xylen",
+        "xylene",
+        "BTX"
+      ],
+      "nen_mau": "MT | Không khí MTLĐ",
+      "tham_chieu": [
+        "MT00000001701",
+        "MT00000001702",
+        "MT00000001703"
+      ],
+      "hien_thi": "[MT0.01701] Benzen, [MT0.01702] Toluen, [MT0.01703] Xylene - NIOSH 1501",
+      "chi_tieu_erp_tu_them": [
+        "MT00000001700 [MT0.01700] Hàm lượng hợp chất dễ bay hơi (VOCs) - NIOSH 1501 (600.000 đ; 3 chỉ tiêu con 0 đ)"
+      ],
+      "ten_mau": "Hơi Benzen, Toluen, Xylen",
+      "so_chi_tieu_moi_mau": 3,
+      "don_gia_erp": 600000,
+      "ghi_chu": "1 mẫu – 3 chỉ tiêu (chung 1 ống than). Chỉ tick 3 chỉ tiêu con, ERP tự thêm dòng cha VOCs. Báo giá thường tính 580.000 đ/chất/vị trí — giá ERP khác báo giá, không tự sửa.",
+      "da_dung": [
+        "Q326D143888 (N2NV26005677.1, 04/12/2026)",
+        "Q326D150277 (N2NV26005899.3, 05/12/2026)"
+      ]
+    },
+    {
+      "khoa": "vi_sinh_khong_khi_dat_dia",
+      "tu_khoa": [
+        "vi sinh không khí",
+        "đặt đĩa",
+        "tổng số vi sinh vật hiếu khí",
+        "VSV hiếu khí"
+      ],
+      "nen_mau": "VS | Thực phẩm, vệ sinh công nghiệp…",
+      "tham_chieu": [
+        "VS00000000094"
+      ],
+      "hien_thi": "[VS0.00094] Tổng số vi sinh vật hiếu khí - ISO 4833-1:2013/Amd 1:2022",
+      "chi_tieu_erp_tu_them": [],
+      "ten_mau": "Vi sinh không khí",
+      "so_chi_tieu_moi_mau": 1,
+      "don_gia_erp": 60000,
+      "ghi_chu": "Đặt đĩa trong tủ BSC / phòng. Mẫu blank tách thành nhóm riêng 'Vi sinh không khí – Mẫu blank' (Số mẫu 1). Lần đầu (Nippon) đã thêm từng mẫu 'Vị trí N'; từ 05/12/2026 dùng Số mẫu.",
+      "da_dung": [
+        "Q326D146827 (N2NV26005791.2, 02/12/2026)"
+      ]
+    }
+  ]
+}

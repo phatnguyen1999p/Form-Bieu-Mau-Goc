@@ -28,6 +28,14 @@ Thao tác tay (khi script lỗi):
 
 ## 2. Tạo YCTN (chỉ khi có mẫu gửi phòng thí nghiệm)
 
+**Tự học chỉ tiêu (người dùng chốt 05/12/2026):** trước khi tạo YCTN, tra [yctn_chi_tieu_da_hoc.json](yctn_chi_tieu_da_hoc.json) theo tên chỉ tiêu (`tu_khoa`). Chỉ tiêu đã có thì dùng luôn nền mẫu, mã tham chiếu, tên mẫu, không hỏi lại; chỉ hỏi người dùng phần chưa có (chỉ tiêu mới, nhiều phương pháp...). Tạo xong (đã kiểm tra bằng RPC) thì **thêm / cập nhật mục chỉ tiêu** trong file đó — kể cả điều người dùng sửa giữa chừng — và ghi hồ sơ vào `da_dung`. Quy ước chung của file (`quy_uoc_chung`) được ưu tiên hơn các ghi chú cũ bên dưới.
+
+- **Tách phiếu:** mỗi chỉ tiêu (nhóm mẫu) một phiếu YCTN riêng (vd Formaldehyde 1 phiếu, BTX 1 phiếu).
+- **Số mẫu:** dùng ô **Số mẫu** = số lượng mẫu của chỉ tiêu (vd 13) — Odoo tự tách ra từng mẫu. Tên mẫu ghi tên chung của nhóm (vd `Hơi Formaldehyde`, `Hơi Benzen, Toluen, Xylen`), **không đánh số vị trí**. Không thêm từng mẫu một.
+- **Ngày hẹn trả:** phiếu mới tự lấy ngày hẹn trả của hồ sơ gốc; hồ sơ gốc chưa có thì hỏi người dùng.
+- **Kí hiệu mẫu vào ghi chép:** ngay sau khi tạo phiếu (không chờ xác nhận) tự động chạy `python tools/ghi_ky_hieu_mau.py Q326D…` (thêm `--port 9333` nếu Edge debug đang mở, `--xem` để xem trước) → điền vào cột `Kí hiệu mẫu` bảng lấy mẫu BM3030.01, dòng 1 → mẫu .01 theo đúng chỉ tiêu, dạng ngắn `3.01`; xuất lại PDF và tự thay file trên Z (không hỏi; Z đã sửa tay thì không ghi đè). Odoo đánh mã `Q326DMT150277.N2.<phiếu>.01…` (trường `sample.description.code_sample`) theo thứ tự mẫu, nên phiếu nháp được điền mã dự kiến; sau khi người dùng xác nhận phiếu, chạy lại để đối chiếu — ô mã dự kiến khác mã thật tự được thay.
+- Selenium + Edge profile `%LOCALAPPDATA%\bieumau-erp-profile`, Edge mở với `--remote-debugging-port=9333`; cửa sổ phải hiện (không bị ẩn) thì Odoo mới vẽ form — `Page.bringToFront` qua CDP nếu trang trắng. Ghi log phiếu vào `erp_log/yctn_ai_log.csv`.
+
 - Tab **Yêu cầu nội bộ** → **Tạo YCTN** (tạo phiếu Nháp N2NV….1) → **Chi tiết**.
 - **Ngày hẹn trả KQ** điền trước: mặc định = ngày lấy mẫu + 7 ngày; mẫu tỉnh xa về HCM trễ thì tính từ ngày mẫu về HCM; người dùng có thể chỉ định khác. Ô ngày mở lịch riêng (gõ phím không nhận) → chọn ngày trên lịch → bấm **Lưu** (biểu tượng đám mây).
 - Thêm chỉ tiêu: **Dữ liệu thử nghiệm (tìm theo nền mẫu)** → chọn **Mẫu TT3** (nền mẫu) trước, rồi "Thêm một dòng". Tên mẫu theo khách hàng = Tên trên PKQ; số mẫu theo hợp đồng. Kiểu tác vụ **Mới** = thêm nhóm mẫu mới, nhóm cũ giữ nguyên. Trong hộp chọn chỉ tiêu dùng ô **Tìm kiếm** trên cùng, không bấm vào ô lọc cột.

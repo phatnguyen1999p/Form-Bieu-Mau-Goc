@@ -372,6 +372,15 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 
 ---
 
+## 16. Tạo YCTN trên ERP — TỰ HỌC CHỈ TIÊU (05/12/2026)
+- Mỗi khi người dùng yêu cầu tạo phiếu YCTN cho một chỉ tiêu: tra trước `plugin/bieumau/skills/erp-nhan-ho-so/yctn_chi_tieu_da_hoc.json` (nền mẫu, mã tham chiếu nội bộ, tên mẫu, chỉ tiêu ERP tự thêm). Chỉ tiêu đã học thì làm luôn, không hỏi lại; chỉ hỏi phần chưa có.
+- Tạo xong và kiểm tra đạt → **tự động thêm / cập nhật** chỉ tiêu đó vào file trên (kể cả điều người dùng sửa giữa chừng), ghi hồ sơ vào `da_dung`, ghi log phiếu vào `erp_log/yctn_ai_log.csv`.
+- Mỗi chỉ tiêu (nhóm mẫu) một phiếu YCTN riêng (vd Formaldehyde 1 phiếu, BTX 1 phiếu). Nhiều mẫu cùng chỉ tiêu: dùng ô **Số mẫu** (Odoo tự tách), tên mẫu chung không đánh số vị trí (vd `Hơi Formaldehyde` × 13).
+- Ngày hẹn trả lấy theo hồ sơ gốc. Vẫn KHÔNG bấm "Xác nhận & gửi cho PTN" / Hủy khi người dùng chưa duyệt. Chi tiết: skill `erp-nhan-ho-so`.
+- **[NEW 05/12/2026] Kí hiệu mẫu vào ghi chép:** ngay khi tạo xong phiếu YCTN — KHÔNG chờ "Xác nhận & gửi cho PTN" (Odoo đánh mã `Q326DMT150277.N2.<số phiếu>.01` … theo thứ tự mẫu trong phiếu, nên phiếu nháp được điền mã dự kiến; chạy lại sau khi xác nhận để đối chiếu) — tự động điền mã vào cột `Kí hiệu mẫu` của bảng lấy mẫu BM3030.01, lần lượt dòng 1 -> mẫu .01 ... theo đúng chỉ tiêu: `python tools/ghi_ky_hieu_mau.py Q326D…` (`--xem` xem trước, `--port 9333` dùng Edge đang mở). Ghi dạng ngắn `3.01` (số phiếu . số mẫu) cho vừa cột ~1,5 cm; `--day-du` ghi mã đầy đủ. Chỉ điền ô trống, xuất lại PDF, lưu bản cũ ở `scratch/ky_hieu_backup/`. Tự thay ghi chép (.docx + .pdf) trong `Z:\...\[Thư mục hồ sơ]\Thuc hien` không cần hỏi (người dùng chốt 05/12/2026), trừ khi file trên Z đã bị sửa tay (khác bản local trước khi điền) thì không ghi đè và báo.
+
+---
+
 ## NHẬT KÝ THAY ĐỔI CODE (để đồng bộ giữa Claude Cowork ↔ Antigravity)
 - 20/11/2026: thêm `core/mtld_builder.py` + `generate_mtld.py` + `templates/MTLD_KeHoach_mau.xlsx` (hồ sơ MTLĐ theo kế hoạch từng phòng, quy tắc 14).
 - 22/11/2026 (Claude Code): `LOCATION_DOTS = "." * 90` trong `core/normalizer.py` dùng chung cho dòng Địa điểm thực hiện (`normalize_location`, `docx_processor.update_customer_info`, `mtld_builder`); `mtld_builder.is_blank_sample` bỏ mẫu blank khỏi bảng theo dõi khối lượng.
@@ -379,6 +388,7 @@ Mọi thao tác chỉnh sửa code sinh biểu mẫu hoặc soạn thảo hồ s
 - 01/12/2026 (Claude Code): `tools/erp_danh_muc.py` kéo danh mục nền mẫu / chỉ tiêu / phương pháp / gói chỉ tiêu (MT + VS mặc định, `--phong`) từ ERP về `danh_muc_erp/` (JSON + Excel tra offline, cột Chọn). Chỉ đọc, không sửa ERP; thư mục không đưa lên git.
 - 04/12/2026 (Claude Code): `core/mtld_builder.py` thêm loại chỉ tiêu `mental` (Gánh nặng trí óc: bảng ghi chép riêng, cột GNTO, dòng biên bản) và chế độ nén biên bản khi ≥ 10 dòng chỉ tiêu; `templates/MTLD_KeHoach_mau.xlsx` thêm `Gánh nặng trí óc` vào danh mục. Hồ sơ đầu tiên: Q326D153859 - SB Telecom.
 - 04/12/2026 (Claude Code): `core/mtld_builder.py` (`build_bm01`) xóa `numPr` ở ô trống cạnh dòng `Thiết bị sử dụng` của mẫu ghi chép (trước đây in dấu `-` lạc ở lề phải trang 1). Đã sinh lại ghi chép Q326D143888 - Turner & Townsend và Q326D150277 - Ubisoft.
+- 05/12/2026 (Claude Code): Quy tắc 16 — tự học chỉ tiêu YCTN, file `plugin/bieumau/skills/erp-nhan-ho-so/yctn_chi_tieu_da_hoc.json` (Formaldehyde, BTX, vi sinh không khí đặt đĩa); skill `erp-nhan-ho-so` dùng ô Số mẫu thay cho thêm từng mẫu. YCTN N2NV26005899.1 cho Q326D150277 - Ubisoft. Thêm `tools/ghi_ky_hieu_mau.py` (điền mã mẫu Odoo vào cột Kí hiệu mẫu của ghi chép).
 
 ### 09/11/2026 — Claude Code: BSC chừa chỗ viết tay rộng hơn, bỏ N2.25ĐG khỏi form ghi chép BSC
 1. **`core/bm02_builder.py`** (nhánh BSC của Table 2, đánh dấu `[NEW 09/11/2026]`):
