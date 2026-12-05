@@ -55,6 +55,10 @@ DIRECT = OrderedDict([
     ("Ồn chung", ("Ồn\n(tên file đo)", 2.4)),
     ("Bụi hô hấp", ("Bụi HH\n(mg/m³)", None)),
     ("Bụi toàn phần", ("Bụi TP\n(mg/m³)", None)),
+    # [NEW 05/12/2026] Bụi PM10 / PM2.5 (Temptop PMD 371) và CO (Drager X-am 8000) đo trực tiếp — hồ sơ Q326D143888
+    ("Bụi PM10", ("PM10\nµg/m³", None)),   # không ngoặc: cột hẹp, "(µg/m³)" rớt ")" xuống dòng
+    ("Bụi PM2.5", ("PM2.5\nµg/m³", None)),
+    ("CO", ("CO\n(ppm)", None)),
     ("CO₂", ("CO₂\n(ppm)", None)),
 ])
 
@@ -70,6 +74,9 @@ ALIASES = [
     (r"^(ồn|tiếng\s*ồn|độ\s*ồn)", "Ồn chung"),
     (r"b[uụ]i\s*h[oô]\s*h[aấ]p", "Bụi hô hấp"),
     (r"b[uụ]i\s*to[aà]n\s*ph[aầ]n", "Bụi toàn phần"),
+    (r"pm\s*10\b", "Bụi PM10"),
+    (r"pm\s*2\s*[.,]\s*5", "Bụi PM2.5"),
+    (r"^(khí\s*)?co$|cacbon\s*monoxit|carbon\s*monoxide", "CO"),
     (r"^co\s*[2₂]$", "CO₂"),
 ]
 
@@ -105,7 +112,7 @@ def kind_of(ct):
 GROUP_OF_KIND = {"ecg": "Ecgonomy", "mental": "Ecgonomy", "assess": "Ecgonomy", "micro": "Vi sinh", "sample": "Hơi khí độc", "octave": "Vật lý"}
 GROUP_OF_DIRECT = {"Nhiệt độ": "Vi khí hậu", "Độ ẩm": "Vi khí hậu", "Tốc độ gió": "Vi khí hậu", "Bức xạ nhiệt": "Vi khí hậu",
                    "Ánh sáng": "Vật lý", "Ồn chung": "Vật lý", "Điện từ trường": "Vật lý", "Bụi hô hấp": "Bụi", "Bụi toàn phần": "Bụi",
-                   "CO₂": "Hơi khí độc"}
+                   "Bụi PM10": "Bụi", "Bụi PM2.5": "Bụi", "CO": "Hơi khí độc", "CO₂": "Hơi khí độc"}
 GROUP_ORDER = ["Vi khí hậu", "Vật lý", "Bụi", "Hơi khí độc", "Vi sinh", "Ecgonomy"]
 
 # Máy đo để tick ☐ tại hiện trường (mỗi phòng): nhãn -> (chỉ tiêu áp dụng, các máy)
@@ -117,7 +124,8 @@ DEVICES = OrderedDict([
     ("Điện từ trường", (("Điện từ trường",), ["EMF450"])),
     ("Ánh sáng", (("Ánh sáng",), ["Testo 440 – máy 1", "Testo 440 – máy 2"])),
     ("Ồn", (("Ồn chung", "Ồn dải tần"), ["Rion NL-53"])),
-    ("Bụi", (("Bụi hô hấp", "Bụi toàn phần"), ["Temptop PMD 371"])),
+    ("Bụi", (("Bụi hô hấp", "Bụi toàn phần", "Bụi PM10", "Bụi PM2.5"), ["Temptop PMD 371"])),
+    ("CO", (("CO",), ["Drager X-am 8000"])),
     ("CO₂", (("CO₂",), ["testo 440"])),
 ])
 BM02_COMPACT_ROWS = 10   # [NEW 04/12/2026] số dòng chỉ tiêu BM02 bắt đầu nén cho vừa 2 trang
@@ -134,7 +142,8 @@ EQUIP_RULES = [
     (("Điện từ trường",), ["Máy đo điện từ trường EMF450"]),
     (("Ánh sáng",), ["Máy đo độ sáng Testo 440 Kit Lux, Testo – Germany"]),
     (("Ồn chung", "Ồn dải tần"), ["Thiết bị đo mức âm thanh Rion NL-53, Japan"]),
-    (("Bụi hô hấp", "Bụi toàn phần"), ["Máy đo nồng độ bụi Temptop PMD 371, USA"]),
+    (("Bụi hô hấp", "Bụi toàn phần", "Bụi PM10", "Bụi PM2.5"), ["Máy đo nồng độ bụi Temptop PMD 371, USA"]),
+    (("CO",), ["Thiết bị đo nồng độ khí CO Drager X-am 8000, Germany"]),
     (("CO₂",), ["Thiết bị đo nồng độ CO2 trong không khí testo 440, Germany"]),
     (("@sample",), ["Bơm lấy mẫu Buck Genie, USA; bơm lấy mẫu SKC PCXR8, USA",
                     "Bơm lấy mẫu Kitagawa ASP 1200, Japan", "Impinger + Cassette"]),
@@ -145,8 +154,8 @@ PROC_RULES = [
     (("Nhiệt độ", "Độ ẩm", "Tốc độ gió", "Bức xạ nhiệt", "Ánh sáng"), "N2.TC.01"),
     (("Ồn chung", "Ồn dải tần"), "N2.TC.02"),
     (("Điện từ trường",), "N2.TC.05"),
-    (("Bụi hô hấp", "Bụi toàn phần"), "N2.TC.06"),
-    (("CO₂", "@sample"), "N2.TC.07"),
+    (("Bụi hô hấp", "Bụi toàn phần", "Bụi PM10", "Bụi PM2.5"), "N2.TC.06"),
+    (("CO", "CO₂", "@sample"), "N2.TC.07"),
     (("@micro",), "N2.TC.09"),
     (("@ecg", "@mental"), "N2.TC.11, N2.TC.12"),
 ]
@@ -161,6 +170,9 @@ BBLM_LABEL = {
     "Ồn dải tần": "Đo độ ồn theo dải tần môi trường lao động",
     "Bụi hô hấp": "Đo nồng độ bụi hô hấp môi trường lao động",
     "Bụi toàn phần": "Đo nồng độ bụi toàn phần môi trường lao động",
+    "Bụi PM10": "Đo nồng độ bụi PM10 môi trường lao động",
+    "Bụi PM2.5": "Đo nồng độ bụi PM2.5 môi trường lao động",
+    "CO": "Đo nồng độ CO trong không khí môi trường lao động",
     "CO₂": "Đo nồng độ CO2 trong không khí môi trường lao động",
 }
 
@@ -496,7 +508,7 @@ def build_bm01(data, info):
     # ---- bảng theo dõi khối lượng
     sum_cols = OrderedDict([("Nhiệt độ", ("Nhiệt độ",)), ("Độ ẩm", ("Độ ẩm",)), ("Gió", ("Tốc độ gió",)),
                             ("BX nhiệt", ("Bức xạ nhiệt",)), ("Điện từ", ("Điện từ trường",)), ("Ánh sáng", ("Ánh sáng",)), ("Ồn", ("Ồn chung", "Ồn dải tần")),
-                            ("Bụi", ("Bụi hô hấp", "Bụi toàn phần")), ("CO₂", ("CO₂",)),
+                            ("Bụi", ("Bụi hô hấp", "Bụi toàn phần", "Bụi PM10", "Bụi PM2.5")), ("CO", ("CO",)), ("CO₂", ("CO₂",)),
                             ("HKĐ", ("@sample",)), ("Vi sinh", ("@micro",)), ("Ecg", ("@ecg",)), ("GNTO", ("@mental",)),
                             ("TXNN", ("@assess",))])
     keys = _present_keys(data)
@@ -550,7 +562,7 @@ def build_bm01(data, info):
 
         if rd["direct"]:
             used = [k for k in DIRECT if any(k in v for v in rd["direct"].values())]
-            heading(d, "Đo trực tiếp: " + ", ".join(k if k == "CO₂" else k.lower() for k in used), 12, before=4, after=2)
+            heading(d, "Đo trực tiếp: " + ", ".join(k if k in ("CO", "CO₂") else k[0].lower() + k[1:] for k in used), 12, before=4, after=2)
             wi = 1.45 if len(used) <= 5 else (1.3 if len(used) <= 7 else 1.15)
             wcols = [DIRECT[k][1] or wi for k in used]
             base = [0.9, 3.0, 0, 1.3]

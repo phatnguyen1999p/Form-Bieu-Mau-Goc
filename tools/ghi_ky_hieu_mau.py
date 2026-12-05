@@ -8,8 +8,8 @@ lượt vào cột "Kí hiệu mẫu" các dòng cùng chỉ tiêu trong ghi ch�
 
   python tools/ghi_ky_hieu_mau.py Q326D150277                 # điền + xuất lại PDF
   python tools/ghi_ky_hieu_mau.py Q326D150277 --xem           # chỉ in ra sẽ điền gì
-  python tools/ghi_ky_hieu_mau.py Q326D150277 --day-du        # ghi mã đầy đủ (mặc định: số phiếu
-                                                              #   . số mẫu, vd 3.01)
+  python tools/ghi_ky_hieu_mau.py Q326D150277 --day-du        # ghi mã đầy đủ (mặc định: chỉ số mẫu,
+                                                              #   vd .01; ô dạng cũ 3.01 tự đổi)
   python tools/ghi_ky_hieu_mau.py Q326D150277 --port 9333     # dùng Edge đang mở (debug port)
 
 Phiếu chưa xác nhận (chưa có mã) -> điền mã DỰ KIẾN theo thứ tự mẫu trong phiếu (Odoo đánh
@@ -103,11 +103,17 @@ def keywords_for(sample_name, entries):
 
 
 def shorten(c, day_du=False):
-    """Q326DMT150277.N2.3.01 -> 3.01 (số phiếu YCTN . số mẫu): cột Kí hiệu chỉ ~1,5 cm."""
+    """Q326DMT150277.N2.3.01 -> .01 (chỉ số mẫu, người dùng chốt 05/12/2026; cột Kí hiệu ~1,5 cm)."""
     if day_du:
         return c
-    m = re.match(r"^Q3\d{2}D[A-Z]*\d+\.(?:N\d+\.)?(.+)$", c)
-    return m.group(1) if m else c
+    m = re.match(r"^Q3\d{2}D[A-Z]*\d+\.(?:N\d+\.)?(?:\d+\.)?(\d+)$", c)
+    return "." + m.group(1) if m else c
+
+
+def legacy_short(c):
+    """Dạng ngắn cũ (trước 05/12/2026 chiều): Q326DMT150277.N2.3.01 -> 3.01."""
+    m = re.match(r"^Q3\d{2}D[A-Z]*\d+\.(?:N\d+\.)?(.+)$", c or "")
+    return m.group(1) if m else None
 
 
 def find_table(doc):
@@ -207,8 +213,11 @@ def main():
             by_name.setdefault(s["name_in_result"] or s["name"], []).append(s)
         for name, ss in by_name.items():
             kws = keywords_for(name, entries)
+            # mẫu blank (tên nhóm có "blank") chỉ ghép với dòng ghi chép có chữ "blank" (cột Ghi chú) và ngược lại
+            is_blank = "blank" in norm(name)
             target = [i for i, r in enumerate(rows) if i not in used
-                      and any(k in norm(r.cells[col_ct].text) for k in kws)]
+                      and any(k in norm(r.cells[col_ct].text) for k in kws)
+                      and ("blank" in norm(" ".join(c.text for c in r.cells))) == is_blank]
             if not target:
                 warn.append(f"{yctn}: không thấy dòng ghi chép cho '{name}'.")
                 continue
@@ -228,6 +237,11 @@ def main():
             status = "đã có"
         elif old and old == s.get("du_kien_ngan") and s["code_sample"]:
             status = f"thay mã dự kiến '{old}' bằng mã thật"
+            if not args.xem:
+                set_cell_text(cell, text, rows[i].cells[col_ct])
+            changed += 1
+        elif old and old in (legacy_short(s["du_kien"]), legacy_short(s["code_sample"])):
+            status = f"đổi dạng cũ '{old}'"
             if not args.xem:
                 set_cell_text(cell, text, rows[i].cells[col_ct])
             changed += 1
